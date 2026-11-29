@@ -141,16 +141,14 @@ export class GoalParser extends ParserBase<GoalNode> {
 		while (!this.atTokenType(TokenType.THEN)) {
 			if (!this.consume({ expectedMessage: expectedMessage.andOrThen, expectedType: [TokenType.AND] }).matched)
 				continue;
-			const currentType = this.peek().type;
+			let currentType = this.peek().type;
 			let isDeletion = false;
-			if (
-				currentType === TokenType.NOT ||
-				(currentType === TokenType.IDENTIFIER && this.peek().value[0] != "_")
-			) {
-				if (currentType === TokenType.NOT) {
-					this.pop();
-					isDeletion = true;
-				}
+			if (currentType === TokenType.NOT) {
+				this.pop();
+				currentType = this.peek().type;
+				isDeletion = true;
+			}
+			if (currentType === TokenType.IDENTIFIER && this.peek().value[0] !== "_") {
 				conditions.push(this.parseSignature(true, isDeletion));
 				endPosition = conditions[conditions.length - 1].range.end;
 			} else if (
@@ -161,7 +159,7 @@ export class GoalParser extends ParserBase<GoalNode> {
 					TokenType.IDENTIFIER,
 					TokenType.GUID,
 					TokenType.ENUM_MEMBER
-				].indexOf(currentType) != -1
+				].indexOf(currentType) !== -1
 			) {
 				conditions.push(this.parseComparison());
 				endPosition = conditions[conditions.length - 1].range.end;
@@ -293,7 +291,6 @@ export class GoalParser extends ParserBase<GoalNode> {
 						parameterSubNode = this.parseString();
 						break;
 					case TokenType.INTEGER:
-						this.verifyNoType(parameter, type, allowIdentifiers);
 						parameterSubNode = this.parseInteger();
 						break;
 					case TokenType.FLOAT:

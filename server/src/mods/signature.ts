@@ -128,8 +128,7 @@ export class SignatureCollection {
 	getAllNamesOfType(...types: SignatureType[]): Set<string> {
 		const res = new Set<string>();
 		for (const entry of this.map.entries()) {
-			if (types.find((value) => value === entry[1].type && !entry[0].startsWith("/")))
-				res.add(entry[1].name);
+			if (types.find((value) => value === entry[1].type && !entry[0].startsWith("/"))) res.add(entry[1].name);
 		}
 		return res;
 	}

@@ -7,6 +7,7 @@ import {
 	IdentifierNode,
 	NumberNode,
 	NumberNodeKind,
+	ParameterNode,
 	RuleNode,
 	SignatureNode,
 	SignatureSectionNode,
@@ -31,15 +32,15 @@ class BoundParameterMapping {
 	}
 
 	get(key: string) {
-		return this.map.get(key.toLowerCase())
+		return this.map.get(key.toLowerCase());
 	}
 
 	has(key: string) {
-		return this.map.has(key.toLowerCase())
+		return this.map.has(key.toLowerCase());
 	}
 
 	set(key: string, type: string) {
-		this.map.set(key.toLowerCase(), type)
+		this.map.set(key.toLowerCase(), type);
 	}
 }
 
@@ -144,7 +145,11 @@ export class ParameterAnalyzer extends AnalyzerBase {
 							isPlaceholder: false
 						})
 					);
-				} else if (signature.type !== "Database" && !(isDeletion && (signature.type === "Query" || signature.type === "SysQuery")) && (parameterNode.content as IdentifierNode).value === "_") {
+				} else if (
+					signature.type !== "Database" &&
+					!(isDeletion && (signature.type === "Query" || signature.type === "SysQuery")) &&
+					(parameterNode.content as IdentifierNode).value === "_"
+				) {
 					res.push(
 						paramNotBoundDiagnosticFactory({
 							range: parameterNode.selectionRange,
@@ -334,41 +339,64 @@ export class ParameterAnalyzer extends AnalyzerBase {
 	// CastToUnrelatedType 31
 	private verifyRelatedTypeCasts(rule: RuleNode, signatures: SignatureCollection, res: Diagnostic[]) {
 		const signatureNodes = rule.getRuleSignatures();
-		const { mod } = this.modManager;
-		if (!mod) return;
 
 		for (const signatureNode of signatureNodes) {
 			for (const parameterNode of signatureNode.parameters) {
-				if (
-					parameterNode.content.kind !== ASTNodeKind.IDENTIFIER_NODE ||
-					!parameterNode.type ||
-					(parameterNode.content as IdentifierNode).value === "_" ||
-					!(parameterNode.content as IdentifierNode).value.startsWith("_")
-				)
-					continue;
-
-				const bindingInformation = getParameterBinding(
-					rule,
-					parameterNode.content as IdentifierNode,
-					signatures
-				);
-				if (!bindingInformation) continue;
-
-				const typeKey = bindingInformation.signature.parameters[bindingInformation.bindingIndex];
-				const type = mod.inheritedTypes.get(typeKey);
-				const castType = mod.inheritedTypes.get(parameterNode.type.value);
-				if (!type || !castType) continue;
-
-				if (!mod.areIntrinsicTypesCompatible(type, castType)) {
-					res.push(
-						castToUnrelatedTypeDiagnosticFactory({
-							range: parameterNode.type.selectionRange,
-							parameterName: (parameterNode.content as IdentifierNode).value,
-							typeName: parameterNode.type.value
-						})
-					);
+				if (parameterNode.content.kind === ASTNodeKind.NUMBER_NODE) {
+					this.verifyRelatedNumberCasts(parameterNode, res);
+				} else if (
+					parameterNode.content.kind === ASTNodeKind.IDENTIFIER_NODE &&
+					(parameterNode.content as IdentifierNode).value !== "_" &&
+					(parameterNode.content as IdentifierNode).value.startsWith("_")
+				) {
+					this.verifyRelatedVariableCasts(rule, parameterNode, signatures, res);
 				}
 			}
+		}
+	}
+
+	private verifyRelatedNumberCasts(parameterNode: ParameterNode, res: Diagnostic[]) {
+		const { mod } = this.modManager;
+		if (!mod || !parameterNode.type || !mod.inheritedTypes.has(parameterNode.type.value)) return;
+		if (
+			parameterNode.type.value !== "INTEGER" &&
+			parameterNode.type.value !== "INTEGER64" &&
+			parameterNode.type.value !== "REAL"
+		) {
+			res.push(
+				castToUnrelatedTypeDiagnosticFactory({
+					range: parameterNode.type.selectionRange,
+					parameterName: (parameterNode.content as IdentifierNode).value,
+					typeName: parameterNode.type.value
+				})
+			);
+		}
+	}
+
+	private verifyRelatedVariableCasts(
+		rule: RuleNode,
+		parameterNode: ParameterNode,
+		signatures: SignatureCollection,
+		res: Diagnostic[]
+	) {
+		const { mod } = this.modManager;
+		if (!mod || !parameterNode.type) return;
+		const bindingInformation = getParameterBinding(rule, parameterNode.content as IdentifierNode, signatures);
+		if (!bindingInformation) return;
+
+		const typeKey = bindingInformation.signature.parameters[bindingInformation.bindingIndex];
+		const type = mod.inheritedTypes.get(typeKey);
+		const castType = mod.inheritedTypes.get(parameterNode.type.value);
+		if (!type || !castType) return;
+
+		if (!mod.areIntrinsicTypesCompatible(type, castType)) {
+			res.push(
+				castToUnrelatedTypeDiagnosticFactory({
+					range: parameterNode.type.selectionRange,
+					parameterName: (parameterNode.content as IdentifierNode).value,
+					typeName: parameterNode.type.value
+				})
+			);
 		}
 	}
 

@@ -185,7 +185,6 @@ export class Mod {
 		const resource = new GoalResource(this, name, path);
 		await resource.load();
 		this.goals.push(resource);
-		this.manager.server.diagnosticManager.handleDiagnostics(resource.getTextDocument());
 		return resource;
 	}
 
@@ -314,8 +313,8 @@ export class Mod {
 			(intrinsicTypeB === "REAL" && intrinsicTypeA === "INTEGER") ||
 			(intrinsicTypeA === "INTEGER64" && intrinsicTypeB === "INTEGER") ||
 			(intrinsicTypeB === "INTEGER64" && intrinsicTypeA === "INTEGER") ||
-			(this.inheritedEnums.has(intrinsicTypeA) && intrinsicTypeB === "INTEGER") || 
-			(this.inheritedEnums.has(intrinsicTypeB) && intrinsicTypeA === "INTEGER") || 
+			(this.inheritedEnums.has(intrinsicTypeA) && intrinsicTypeB === "INTEGER") ||
+			(this.inheritedEnums.has(intrinsicTypeB) && intrinsicTypeA === "INTEGER") ||
 			intrinsicTypeA === intrinsicTypeB
 		);
 	}

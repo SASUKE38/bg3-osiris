@@ -19,10 +19,8 @@ suite("Diagnostics Provider", () => {
 	const diagnosticSource = "Osiris";
 
 	// TODO: Fix documentation label for CrimeGetTension
-	// TODO: Allow numbers after casts
 	// TODO: Fix non-database signatures being examined for reads and writes
 	// TODO: Verify behavior of E32 with constants
-	// TODO: Allow NOT with comparisons
 
 	test("Diagnostics for script with multiple diagnostics should get array for all of them", async () => {
 		await testDiagnostics(endDocUri, [

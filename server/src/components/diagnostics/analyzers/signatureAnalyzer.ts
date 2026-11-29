@@ -32,7 +32,7 @@ export class SignatureAnalyzer extends AnalyzerBase {
 		writtenDatabases: Set<string>,
 		res: Diagnostic[]
 	) {
-		const name = child.name.toLowerCase()
+		const name = child.name.toLowerCase();
 		if (!readDatabases.has(name) && writtenDatabases.has(name)) {
 			res.push(
 				unusedDatabaseWarningDiagnosticFactory({ range: child.selectionRange, name: child.name, isRead: false })

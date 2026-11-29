@@ -103,11 +103,6 @@ export class ModManager extends ComponentBase {
 				this.watcher = watch(join(this.mod.path, this.mod.goalSubdirectory), { depth: 0, ignoreInitial: true });
 				this.watcher.on("add", this.handleCreateFile);
 				this.watcher.on("unlink", this.handleDeleteFile);
-
-				for (const resource of this.mod.getAllGoals()) {
-					await resource.load();
-					this.server.diagnosticManager.handleDiagnostics(resource.getTextDocument());
-				}
 			}
 		}
 		this.server.diagnosticManager.installHandlers();
@@ -565,6 +560,7 @@ export class ModManager extends ComponentBase {
 		const mod = new Mod(path, this, meta);
 		this.server.connection.sendNotification(notificationModInitializing, { title: path.split(sep).pop() });
 		mod.initialize().then(async () => {
+			await this.refreshDefinedSignatures();
 			await Promise.all(
 				mod
 					.getAllGoals()
