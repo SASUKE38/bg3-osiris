@@ -51,7 +51,7 @@ export class RuleAnalyzer extends AnalyzerBase {
 					);
 					thisArg.verifyValidSymbolInInitialCondition(child as RuleNode, signatures, res);
 					thisArg.verifyValidFunctionTypeInCondition((child as RuleNode).conditions, signatures, res);
-					thisArg.verifyRuleNamingStyle(child as RuleNode, res);
+					thisArg.verifyRuleNamingStyle(child as RuleNode, signatures, res);
 					thisArg.verifyDbNamingStyleInRule(child as RuleNode, signatures, res);
 				}
 			}
@@ -201,12 +201,13 @@ export class RuleAnalyzer extends AnalyzerBase {
 	}
 
 	// RuleNamingStyle 23
-	private verifyRuleNamingStyle(node: RuleNode, res: Diagnostic[]) {
-		if (node.type === "PROC" && !node.call.name.startsWith("PROC_")) {
+	private verifyRuleNamingStyle(node: RuleNode, signatures: SignatureCollection, res: Diagnostic[]) {
+		const isBuiltinOverload = signatures.getAll(node.call)?.some((value) => value.isBuiltin());
+		if (node.type === "PROC" && !isBuiltinOverload && !node.call.name.startsWith("PROC_")) {
 			res.push(
 				ruleNamingStyleDiagnosticFactory({ range: node.call.selectionRange, ruleType: "PROC", prefix: "PROC_" })
 			);
-		} else if (node.type === "QRY" && !node.call.name.startsWith("QRY_")) {
+		} else if (node.type === "QRY" && !isBuiltinOverload && !node.call.name.startsWith("QRY_")) {
 			res.push(
 				ruleNamingStyleDiagnosticFactory({ range: node.call.selectionRange, ruleType: "QRY", prefix: "QRY_" })
 			);

@@ -144,7 +144,7 @@ export class ParameterAnalyzer extends AnalyzerBase {
 							isPlaceholder: false
 						})
 					);
-				} else if (signature.type !== "Database" && (parameterNode.content as IdentifierNode).value === "_") {
+				} else if (signature.type !== "Database" && !(isDeletion && (signature.type === "Query" || signature.type === "SysQuery")) && (parameterNode.content as IdentifierNode).value === "_") {
 					res.push(
 						paramNotBoundDiagnosticFactory({
 							range: parameterNode.selectionRange,
