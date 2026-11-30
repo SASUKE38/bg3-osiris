@@ -22,6 +22,30 @@ export interface InheritedEnum {
 	members: string[];
 }
 
+export class EnumCollection {
+	private readonly map = new Map<string, InheritedEnum>();
+
+	private getKey(inheritedEnum: InheritedEnum): string {
+		return inheritedEnum.underlyingType.toLowerCase();
+	}
+
+	get(name: string) {
+		return this.map.get(name.toLowerCase());
+	}
+
+	set(inheritedEnum: InheritedEnum) {
+		return this.map.set(this.getKey(inheritedEnum), inheritedEnum);
+	}
+
+	has(name: string) {
+		return this.map.has(name.toLowerCase());
+	}
+
+	keys() {
+		return Array.from(this.map.values()).map((value) => value.underlyingType);
+	}
+}
+
 export interface InheritedGoal {
 	name: string;
 	owner: Dependency;
@@ -48,7 +72,7 @@ export class Mod {
 	readonly inheritedIgnoredOrphans = new Set<string>();
 	readonly inheritedFoundOrphans = new Set<string>();
 	readonly inheritedTypes = new Map<string, InheritedType>();
-	readonly inheritedEnums = new Map<string, InheritedEnum>();
+	readonly inheritedEnums = new EnumCollection();
 	header?: HeaderResource;
 	dependencies: Dependency[] = [];
 	storyTree = new StoryTree(this);
@@ -151,7 +175,7 @@ export class Mod {
 		});
 
 		Object.values(story.enums).forEach((value) => {
-			this.inheritedEnums.set(story.types[value.UnderlyingType].Name, {
+			this.inheritedEnums.set({
 				underlyingType: story.types[value.UnderlyingType].Name,
 				members: value.Elements.map((element) => element.Name)
 			});

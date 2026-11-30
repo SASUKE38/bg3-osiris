@@ -502,12 +502,12 @@ export class ModManager extends ComponentBase {
 		const res = new SignatureCollection();
 		if (!this.mod) return res;
 
+		res.merge(this.mod.inheritedDatabases);
+		res.merge(this.mod.inheritedSignatures);
+
 		for (const resource of this.mod.getAllGoals()) {
 			res.merge(await resource.getData("signatures"));
 		}
-
-		res.merge(this.mod.inheritedSignatures);
-		res.merge(this.mod.inheritedDatabases);
 
 		for (const resource of this.mod.getAllGoals()) {
 			res.merge(await resource.mergeSignatureSectionSignatures(res));
