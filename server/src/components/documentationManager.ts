@@ -91,15 +91,15 @@ export class DocumentationManager extends ComponentBase {
 	 * @returns The signature's label.
 	 */
 	getSignatureLabel(signature: Signature, documentationEntry?: DocumentationEntry): string | undefined {
-		if (documentationEntry) {
-			const definitions = this.trimSignatureType(documentationEntry.fullDefinitions.split(/ ?\n/));
-			const res = definitions.find((definition) => {
-				return definition.split(",").length === signature.parameters.length;
-			});
-			return `${documentationEntry.type} ${res ? res : definitions ? definitions[0] : ""}`;
-		} else {
-			return undefined;
-		}
+		if (!documentationEntry) return;
+		const definitions = this.trimSignatureType(documentationEntry.fullDefinitions.split(/ ?\n/));
+		const res =
+			definitions[0] !== undefined && definitions[0] === ""
+				? signature.toReadableString(false)
+				: definitions.find((definition) => {
+						return definition.split(",").length === signature.parameters.length;
+					});
+		return `${documentationEntry.type} ${res}`;
 	}
 
 	/**

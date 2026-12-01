@@ -366,6 +366,8 @@ export class Mod {
 	}
 
 	isGuidToGuidCastUnrelated(typeA: InheritedType, typeB: InheritedType) {
+		if ((typeA.name === "ITEMROOT" || typeA.name === "CHARACTERROOT") && typeB.name === "ROOT") return false;
+		if ((typeB.name === "ITEMROOT" || typeB.name === "CHARACTERROOT") && typeA.name === "ROOT") return false;
 		return (
 			this.areAliasTypes(typeA, typeB) &&
 			this.getIntrinsicType(typeA) === "GUIDSTRING" &&
