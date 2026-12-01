@@ -57,6 +57,7 @@ export enum TokenType {
 
 export const reservedSymbolsMapping = new Map<string, TokenType>([
 	["IF", TokenType.IF],
+	["IFF", TokenType.IF],
 	["AND", TokenType.AND],
 	["THEN", TokenType.THEN],
 	["NOT", TokenType.NOT],

@@ -129,6 +129,7 @@ export class GoalParser extends ParserBase<GoalNode> {
 
 	private getRuleType(ruleStart: Token): "PROC" | "QRY" | "IF" {
 		if (ruleStart.value === "PROC" || ruleStart.value === "QRY" || ruleStart.value === "IF") return ruleStart.value;
+		if (ruleStart.value === "IFF") return "IF";
 		else return "PROC";
 	}
 

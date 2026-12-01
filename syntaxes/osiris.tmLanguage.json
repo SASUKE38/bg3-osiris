@@ -75,7 +75,7 @@
 			"patterns": [
 				{
 					"name": "keyword.control.osiris",
-					"match": "\\b(IF|AND|THEN|PROC|QRY|NOT|GoalCompleted)\\b"
+					"match": "\\b(IF|IFF|AND|THEN|PROC|QRY|NOT|GoalCompleted)\\b"
 				}
 			]
 		},
