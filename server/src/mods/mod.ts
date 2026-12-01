@@ -5,7 +5,6 @@ import { GoalResource } from "./resource/goalResource";
 import { join } from "path";
 import { extractFromPak } from "../utils/edge";
 import { ModManager } from "../components/modManager";
-import { readdir } from "fs/promises";
 import { Dependency } from "./dependency";
 import { FunctionSignature } from "./story";
 import { Signature, SignatureCollection } from "./signature";
@@ -97,13 +96,16 @@ export class Mod {
 	async initialize() {
 		await this.initializeDependencies();
 
-		if (!existsSync(join(this.path, this.goalSubdirectory))) return;
+		const directory = join(this.path, this.goalSubdirectory);
+		if (!existsSync(directory)) return;
 
-		for (const file of await readdir(join(this.path, this.goalSubdirectory))) {
-			const path = join(this.path, this.goalSubdirectory, file);
-			if (!file.endsWith(".txt") || statSync(path).size > 5242880) continue;
-			await this.createGoalResource(file, path);
-		}
+		await Promise.all(
+			readdirSync(directory).map((value) => {
+				const filePath = join(directory, value);
+				if (!value.endsWith(".txt") || statSync(filePath).size > 5242880) return;
+				return this.createGoalResource(value, filePath);
+			})
+		);
 
 		this.storyTree.createTree(this.goals, this.dependencies);
 	}

@@ -212,6 +212,12 @@
 					"items": {
 						"type": "string"
 					}
+				},
+				"bg3Osiris.maximumNumberOfGoalsForInitialDiagnostics": {
+					"type": "integer",
+					"minimum": 0,
+					"default": 50,
+					"markdownDescription": "The maximum number of goals a mod can contain for diagnostics to be loaded on project initialization."
 				}
 			}
 		}

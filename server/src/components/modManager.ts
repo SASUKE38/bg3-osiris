@@ -559,13 +559,18 @@ export class ModManager extends ComponentBase {
 	private async createMod(path: string, meta?: ModMetaModuleInfo): Promise<Mod> {
 		const mod = new Mod(path, this, meta);
 		this.server.connection.sendNotification(notificationModInitializing, { title: path.split(sep).pop() });
+		const diagnosticCap: number = await this.server.connection.workspace.getConfiguration(
+			"bg3Osiris.maximumNumberOfGoalsForInitialDiagnostics"
+		);
 		mod.initialize().then(async () => {
 			await this.refreshDefinedSignatures();
-			await Promise.all(
-				mod
-					.getAllGoals()
-					.map((value) => this.server.diagnosticManager.handleDiagnostics(value.getTextDocument()))
-			);
+			if (mod.getAllGoals().length <= diagnosticCap) {
+				await Promise.all(
+					mod
+						.getAllGoals()
+						.map((value) => this.server.diagnosticManager.handleDiagnostics(value.getTextDocument()))
+				);
+			}
 			this.server.connection.sendNotification(notificationModReady);
 		});
 		return mod;
