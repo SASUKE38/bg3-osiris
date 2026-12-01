@@ -54,7 +54,7 @@ Coloring for builtin functions is handled by semantic highlighting. To provide s
 
 ## Settings
 
-The following configuration options allow the user to customize dependency loading.
+This extension provides the following configuration options.
 
 - `bg3Osiris.dependencyPaths`
     - Determines where the extension should search for dependencies. Entries in this setting should be strings that represent absolute paths to directories containing `.pak` files that are mods for Divinity Engine games. To be loaded, a `.pak` file must contain a `story.div.osi` file along with any raw goal files in `Story/RawFiles/Goals`.
@@ -70,6 +70,10 @@ The following configuration options allow the user to customize dependency loadi
 - `bg3Osiris.baseMods.customPaths`
     - A list of paths to `.pak` files that should always be loaded regardless of the dependencies in a mod's `meta.lsx` file. To be loaded, a `.pak` file must contain a `story.div.osi` file along with any raw goal files in `Story/RawFiles/Goals`.
 
+- `bg3Osiris.maximumNumberOfGoalsForInitialDiagnostics`
+    - If the number of goals in a mod is less than or equal to this number, diagnostics will be computed for all goals on project initialization. Increasing this number can increase the time it takes for a project to initialize.
+    - Default: `50`
+    - Minimum value: `0`
 ## Feedback
 
 For bug reporting, please create an [issue](https://github.com/SASUKE38/bg3-osiris/issues/) on GitHub.
